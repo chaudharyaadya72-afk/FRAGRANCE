@@ -9,8 +9,12 @@ export function readGoogleConfig(environment=process.env) {
   const required=['GOOGLE_SHEET_ID','GOOGLE_CLIENT_EMAIL','GOOGLE_PRIVATE_KEY'];
   const missing=required.filter(key=>!environment[key]);
   if(missing.length) throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
-  return {sheetId:environment.GOOGLE_SHEET_ID,clientEmail:environment.GOOGLE_CLIENT_EMAIL,privateKey:environment.GOOGLE_PRIVATE_KEY.replace(/\\n/g,'\n')};
+  const sheetId=environment.GOOGLE_SHEET_ID.trim(),clientEmail=environment.GOOGLE_CLIENT_EMAIL.trim();
+  if(!/^[A-Za-z0-9_-]{20,}$/.test(sheetId))throw new Error('GOOGLE_SHEET_ID must contain only the ID between /d/ and /edit.');
+  return {sheetId,clientEmail,privateKey:environment.GOOGLE_PRIVATE_KEY.replace(/\\n/g,'\n').trim()};
 }
+
+const step=async(label,operation)=>{try{return await operation();}catch(error){throw new Error(`${label}: ${error.message}`);}};
 
 async function accessToken(config) {
   const now=Math.floor(Date.now()/1000),header=base64url(JSON.stringify({alg:'RS256',typ:'JWT'})),claims=base64url(JSON.stringify({iss:config.clientEmail,scope:'https://www.googleapis.com/auth/spreadsheets',aud:'https://oauth2.googleapis.com/token',iat:now,exp:now+3600}));
@@ -27,15 +31,15 @@ async function googleFetch(config,path,options={}) {
 }
 
 export async function appendOrder(config,row) {
-  const metadata=await googleFetch(config,'');
+  const metadata=await step('Reading the spreadsheet',()=>googleFetch(config,''));
   let target=metadata.sheets?.find(sheet=>sheet.properties.title===sheetName);
-  if(!target){const created=await googleFetch(config,':batchUpdate',{method:'POST',body:JSON.stringify({requests:[{addSheet:{properties:{title:sheetName,index:0,gridProperties:{rowCount:1000,columnCount:15,frozenRowCount:4,frozenColumnCount:2},hiddenGridlines:true}}}]})});target=created.replies[0].addSheet;}
+  if(!target){const created=await step('Creating the Orders tab',()=>googleFetch(config,':batchUpdate',{method:'POST',body:JSON.stringify({requests:[{addSheet:{properties:{title:sheetName,index:0,gridProperties:{rowCount:1000,columnCount:15,frozenRowCount:4,frozenColumnCount:2},hiddenGridlines:true}}}]})));target=created.replies[0].addSheet;}
   const numericId=target.properties.sheetId;
-  const values=await googleFetch(config,`/values/${encodeURIComponent(sheetName+'!A1:O4')}`);
-  if(values.values?.[0]?.[0]!=='Veloura Demo Orders') await initializeSheet(config,numericId);
-  const appended=await googleFetch(config,`/values/${encodeURIComponent(sheetName+'!A:O')}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS&includeValuesInResponse=true`,{method:'POST',body:JSON.stringify({values:[row]})});
+  const values=await step('Reading the Orders tab',()=>googleFetch(config,`/values/${encodeURIComponent(sheetName+'!A1:O4')}`));
+  if(values.values?.[0]?.[0]!=='Veloura Demo Orders') await step('Formatting the Orders tab',()=>initializeSheet(config,numericId));
+  const appended=await step('Appending the order row',()=>googleFetch(config,`/values/${encodeURIComponent(sheetName+'!A:O')}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS&includeValuesInResponse=true`,{method:'POST',body:JSON.stringify({values:[row]})}));
   const match=appended.updates?.updatedRange?.match(/!(?:[A-Z]+)(\d+):/),rowNumber=match?Number(match[1]):5;
-  await styleRow(config,numericId,rowNumber);
+  await step('Styling the order row',()=>styleRow(config,numericId,rowNumber));
   return rowNumber;
 }
 
