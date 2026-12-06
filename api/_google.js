@@ -21,8 +21,9 @@ async function accessToken(config) {
 }
 
 async function googleFetch(config,path,options={}) {
-  const token=await accessToken(config),response=await fetch(`${api}/${config.sheetId}${path}`,{...options,headers:{authorization:`Bearer ${token}`,'content-type':'application/json',...(options.headers||{})}}),data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error?.message||'Google Sheets request failed.');return data;
+  const token=await accessToken(config),response=await fetch(`${api}/${config.sheetId}${path}`,{...options,headers:{authorization:`Bearer ${token}`,'content-type':'application/json',...(options.headers||{})}}),raw=await response.text();
+  let data={};try{data=raw?JSON.parse(raw):{};}catch{}
+  if(!response.ok)throw new Error(data.error?.message||`Google Sheets request failed (${response.status} ${response.statusText}).`);return data;
 }
 
 export async function appendOrder(config,row) {
