@@ -33,7 +33,11 @@ async function googleFetch(config,path,options={}) {
 export async function appendOrder(config,row) {
   const metadata=await step('Reading the spreadsheet',()=>googleFetch(config,''));
   let target=metadata.sheets?.find(sheet=>sheet.properties.title===sheetName);
-  if(!target){const created=await step('Creating the Orders tab',()=>googleFetch(config,':batchUpdate',{method:'POST',body:JSON.stringify({requests:[{addSheet:{properties:{title:sheetName,index:0,gridProperties:{rowCount:1000,columnCount:15,frozenRowCount:4,frozenColumnCount:2},hiddenGridlines:true}}}]})));target=created.replies[0].addSheet;}
+  if(!target){
+    const request={requests:[{addSheet:{properties:{title:sheetName,index:0,gridProperties:{rowCount:1000,columnCount:15,frozenRowCount:4,frozenColumnCount:2},hiddenGridlines:true}}}]};
+    const created=await step('Creating the Orders tab',()=>googleFetch(config,':batchUpdate',{method:'POST',body:JSON.stringify(request)}));
+    target=created.replies[0].addSheet;
+  }
   const numericId=target.properties.sheetId;
   const values=await step('Reading the Orders tab',()=>googleFetch(config,`/values/${encodeURIComponent(sheetName+'!A1:O4')}`));
   if(values.values?.[0]?.[0]!=='Veloura Demo Orders') await step('Formatting the Orders tab',()=>initializeSheet(config,numericId));
