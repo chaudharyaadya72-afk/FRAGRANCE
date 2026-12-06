@@ -27,7 +27,7 @@ async function googleFetch(config,path,options={}) {
 }
 
 export async function appendOrder(config,row) {
-  const metadata=await googleFetch(config,'?fields=sheets.properties');
+  const metadata=await googleFetch(config,'');
   let target=metadata.sheets?.find(sheet=>sheet.properties.title===sheetName);
   if(!target){const created=await googleFetch(config,':batchUpdate',{method:'POST',body:JSON.stringify({requests:[{addSheet:{properties:{title:sheetName,index:0,gridProperties:{rowCount:1000,columnCount:15,frozenRowCount:4,frozenColumnCount:2},hiddenGridlines:true}}}]})});target=created.replies[0].addSheet;}
   const numericId=target.properties.sheetId;
