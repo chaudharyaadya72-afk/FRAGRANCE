@@ -9,7 +9,9 @@ export function readGoogleConfig(environment=process.env) {
   const required=['GOOGLE_SHEET_ID','GOOGLE_CLIENT_EMAIL','GOOGLE_PRIVATE_KEY'];
   const missing=required.filter(key=>!environment[key]);
   if(missing.length) throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
-  const sheetId=environment.GOOGLE_SHEET_ID.trim(),clientEmail=environment.GOOGLE_CLIENT_EMAIL.trim();
+  const rawSheetId=environment.GOOGLE_SHEET_ID.trim().replace(/^GOOGLE_SHEET_ID\s*=\s*/i,'').replace(/^['"`]|['"`]$/g,'');
+  const urlMatch=rawSheetId.match(/\/d\/([A-Za-z0-9_-]+)/);
+  const sheetId=(urlMatch?.[1]||rawSheetId).replace(/[\s\u200B-\u200D\uFEFF]/g,''),clientEmail=environment.GOOGLE_CLIENT_EMAIL.trim();
   if(!/^[A-Za-z0-9_-]{20,}$/.test(sheetId))throw new Error('GOOGLE_SHEET_ID must contain only the ID between /d/ and /edit.');
   return {sheetId,clientEmail,privateKey:environment.GOOGLE_PRIVATE_KEY.replace(/\\n/g,'\n').trim()};
 }

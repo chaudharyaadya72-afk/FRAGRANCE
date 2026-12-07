@@ -38,6 +38,8 @@ test('configuration comes only from environment values',()=>{
   assert.throws(()=>readMailConfig({}),/GMAIL_USER/);
   const google=readGoogleConfig({GOOGLE_SHEET_ID:'test_sheet_id_1234567890',GOOGLE_CLIENT_EMAIL:'service@example.com',GOOGLE_PRIVATE_KEY:'line1\\nline2'});
   assert.equal(google.privateKey,'line1\nline2');
+  const fromUrl=readGoogleConfig({GOOGLE_SHEET_ID:'https://docs.google.com/spreadsheets/d/test_sheet_id_1234567890/edit',GOOGLE_CLIENT_EMAIL:'service@example.com',GOOGLE_PRIVATE_KEY:'key'});
+  assert.equal(fromUrl.sheetId,'test_sheet_id_1234567890');
   const mail=readMailConfig({GMAIL_USER:'sender@example.com',GMAIL_APP_PASSWORD:'abcd efgh',ORDER_NOTIFICATION_EMAIL:'store@example.com'});
   assert.equal(mail.gmailAppPassword,'abcdefgh');
 });
