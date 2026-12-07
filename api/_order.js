@@ -51,5 +51,6 @@ export function createEmailMessages(order,orderNumber,config) {
 }
 
 export function sheetRow(order,orderNumber,emailStatus='Pending') {
-  return [orderNumber,new Date().toISOString(),order.customer.name,order.customer.email,order.customer.phone,order.customer.address,order.customer.city,order.customer.country,order.items.map(item=>`${item.name} — ${item.size} × ${item.quantity}`).join('\n'),order.quantity,order.total,order.payment,order.notes,'Recorded',emailStatus];
+  const googleDateSerial=Date.now()/86400000+25569;
+  return [orderNumber,googleDateSerial,order.customer.name,order.customer.email,order.customer.phone,order.customer.address,order.customer.city,order.customer.country,order.items.map(item=>`${item.name} — ${item.size} × ${item.quantity}`).join('\n'),order.quantity,order.total,order.payment,order.notes,'Recorded',emailStatus];
 }
