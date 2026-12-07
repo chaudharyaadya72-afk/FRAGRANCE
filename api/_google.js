@@ -41,8 +41,7 @@ export async function appendOrder(config,row) {
     target=created.replies[0].addSheet;
   }
   const numericId=target.properties.sheetId;
-  const values=await step('Reading the Orders tab',()=>googleFetch(config,`/values/${encodeURIComponent(sheetName+'!A1:O4')}`));
-  if(values.values?.[0]?.[0]!=='Veloura Demo Orders') await step('Formatting the Orders tab',()=>initializeSheet(config,numericId));
+  await step('Formatting the Orders tab',()=>initializeSheet(config,numericId));
   const appended=await step('Appending the order row',()=>googleFetch(config,`/values/${encodeURIComponent(sheetName+'!A:O')}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS&includeValuesInResponse=true`,{method:'POST',body:JSON.stringify({values:[row]})}));
   const match=appended.updates?.updatedRange?.match(/!(?:[A-Z]+)(\d+):/),rowNumber=match?Number(match[1]):5;
   await step('Styling the order row',()=>styleRow(config,numericId,rowNumber));
@@ -57,6 +56,7 @@ async function initializeSheet(config,sheetId) {
   await googleFetch(config,`/values/${encodeURIComponent(sheetName+'!A1:O4')}?valueInputOption=USER_ENTERED`,{method:'PUT',body:JSON.stringify({values:[['Veloura Demo Orders'],['Fictional practice orders only • No payments or real purchases'],[],headers]})});
   const widths=[118,142,145,190,110,210,110,110,310,72,100,150,250,100,180];
   const requests=[
+    {unmergeCells:{range:{sheetId,startRowIndex:0,endRowIndex:2,startColumnIndex:0,endColumnIndex:15}}},
     {mergeCells:{range:{sheetId,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:15},mergeType:'MERGE_ALL'}},{mergeCells:{range:{sheetId,startRowIndex:1,endRowIndex:2,startColumnIndex:0,endColumnIndex:15},mergeType:'MERGE_ALL'}},
     {repeatCell:{range:{sheetId,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:15},cell:{userEnteredFormat:{backgroundColor:{red:.294,green:.09,blue:.157},textFormat:{foregroundColor:{red:1,green:1,blue:1},fontFamily:'Arial',fontSize:18,bold:true},horizontalAlignment:'LEFT',verticalAlignment:'MIDDLE'}},fields:'userEnteredFormat'}},
     {repeatCell:{range:{sheetId,startRowIndex:1,endRowIndex:2,startColumnIndex:0,endColumnIndex:15},cell:{userEnteredFormat:{backgroundColor:{red:.957,green:.922,blue:.867},textFormat:{foregroundColor:{red:.37,green:.302,blue:.329},fontFamily:'Arial',fontSize:10,italic:true},horizontalAlignment:'LEFT',verticalAlignment:'MIDDLE'}},fields:'userEnteredFormat'}},
