@@ -36,7 +36,7 @@ export async function appendOrder(config,row) {
   const metadata=await step('Reading the spreadsheet',()=>googleFetch(config,''));
   let target=metadata.sheets?.find(sheet=>sheet.properties.title===sheetName);
   if(!target){
-    const request={requests:[{addSheet:{properties:{title:sheetName,index:0,gridProperties:{rowCount:1000,columnCount:15,frozenRowCount:4,frozenColumnCount:2,hideGridlines:true}}}}]};
+    const request={requests:[{addSheet:{properties:{title:sheetName,index:0,gridProperties:{rowCount:1000,columnCount:15,frozenRowCount:4,hideGridlines:true}}}}]};
     const created=await step('Creating the Orders tab',()=>googleFetch(config,':batchUpdate',{method:'POST',body:JSON.stringify(request)}));
     target=created.replies[0].addSheet;
   }
@@ -61,7 +61,7 @@ async function initializeSheet(config,sheetId) {
     {repeatCell:{range:{sheetId,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:15},cell:{userEnteredFormat:{backgroundColor:{red:.294,green:.09,blue:.157},textFormat:{foregroundColor:{red:1,green:1,blue:1},fontFamily:'Arial',fontSize:18,bold:true},horizontalAlignment:'LEFT',verticalAlignment:'MIDDLE'}},fields:'userEnteredFormat'}},
     {repeatCell:{range:{sheetId,startRowIndex:1,endRowIndex:2,startColumnIndex:0,endColumnIndex:15},cell:{userEnteredFormat:{backgroundColor:{red:.957,green:.922,blue:.867},textFormat:{foregroundColor:{red:.37,green:.302,blue:.329},fontFamily:'Arial',fontSize:10,italic:true},horizontalAlignment:'LEFT',verticalAlignment:'MIDDLE'}},fields:'userEnteredFormat'}},
     {repeatCell:{range:{sheetId,startRowIndex:3,endRowIndex:4,startColumnIndex:0,endColumnIndex:15},cell:{userEnteredFormat:{backgroundColor:{red:.204,green:.361,blue:.29},textFormat:{foregroundColor:{red:1,green:1,blue:1},fontFamily:'Arial',fontSize:10,bold:true},wrapStrategy:'WRAP',verticalAlignment:'MIDDLE'}},fields:'userEnteredFormat'}},
-    {updateSheetProperties:{properties:{sheetId,gridProperties:{frozenRowCount:4,frozenColumnCount:2,hideGridlines:true},tabColor:{red:.294,green:.09,blue:.157}},fields:'gridProperties.frozenRowCount,gridProperties.frozenColumnCount,gridProperties.hideGridlines,tabColor'}},
+    {updateSheetProperties:{properties:{sheetId,gridProperties:{frozenRowCount:4,frozenColumnCount:0,hideGridlines:true},tabColor:{red:.294,green:.09,blue:.157}},fields:'gridProperties.frozenRowCount,gridProperties.frozenColumnCount,gridProperties.hideGridlines,tabColor'}},
     {updateDimensionProperties:{range:{sheetId,dimension:'ROWS',startIndex:0,endIndex:1},properties:{pixelSize:38},fields:'pixelSize'}},{updateDimensionProperties:{range:{sheetId,dimension:'ROWS',startIndex:1,endIndex:2},properties:{pixelSize:28},fields:'pixelSize'}},{updateDimensionProperties:{range:{sheetId,dimension:'ROWS',startIndex:2,endIndex:3},properties:{pixelSize:12},fields:'pixelSize'}},{updateDimensionProperties:{range:{sheetId,dimension:'ROWS',startIndex:3,endIndex:4},properties:{pixelSize:38},fields:'pixelSize'}},
     ...widths.map((pixelSize,index)=>({updateDimensionProperties:{range:{sheetId,dimension:'COLUMNS',startIndex:index,endIndex:index+1},properties:{pixelSize},fields:'pixelSize'}})),
     {setBasicFilter:{filter:{range:{sheetId,startRowIndex:3,endRowIndex:4,startColumnIndex:0,endColumnIndex:15}}}}
